@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glasgow Koma Skalası</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+            background-color: #f5f5f5;
+            font-size: 14px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.2em;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .stats div {
+            text-align: center;
+            flex: 1;
+        }
+
+        .component {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .component-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+        }
+
+        button {
+            padding: 4px 6px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            transition: background-color 0.3s;
+            font-size: 0.85em;
+            min-width: 0;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button.correct {
+            background-color: #4CAF50;
+        }
+
+        button.correct::after {
+            content: "✓";
+            position: absolute;
+            right: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: white;
+        }
+
+        button.wrong {
+            background-color: #f44336;
+        }
+
+        button.wrong::after {
+            content: "✗";
+            position: absolute;
+            right: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: white;
+        }
+
+        button.selected {
+            background-color: #2196F3;
+        }
+
+        .submit-btn {
+            background-color: #2196F3;
+            padding: 6px 12px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .reset-btn {
+            background-color: #ff9800;
+            padding: 3px 6px;
+            font-size: 0.8em;
+        }
+
+        .case-description {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 5px;
+            line-height: 1.4;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 360px) {
+            body {
+                font-size: 12px;
+            }
+            
+            .buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            button {
+                padding: 3px 4px;
+                font-size: 0.8em;
+            }
+            
+            .stats {
+                flex-wrap: wrap;
+            }
+            
+            .stats div {
+                flex: 0 0 50%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Glasgow Koma Skalası</h1>
+        
+        <div class="stats">
+            <div>Toplam Soru: <span id="total">0</span></div>
+            <div>Doğru: <span id="correct">0</span></div>
+            <div>Yanlış: <span id="wrong">0</span></div>
+            <button class="reset-btn" onclick="resetStats()">Sıfırla</button>
+        </div>
+
+        <div class="case-description" id="case-description">
+            Vaka açıklaması burada görünecek...
+        </div>
+
+        <div class="component">
+            <div class="component-title">Göz Açma</div>
+            <div class="buttons" id="eye-buttons">
+                <!-- Buttons will be added by JavaScript -->
+            </div>
+        </div>
+
+        <div class="component">
+            <div class="component-title">Motor Yanıt</div>
+            <div class="buttons" id="motor-buttons">
+                <!-- Buttons will be added by JavaScript -->
+            </div>
+        </div>
+
+        <div class="component">
+            <div class="component-title">Sözel Yanıt</div>
+            <div class="buttons" id="verbal-buttons">
+                <!-- Buttons will be added by JavaScript -->
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="checkAnswer()" id="submit-btn">Cevabı Kontrol Et</button>
+    </div>
+
+    <script>
+        // Component descriptions
+        const eyeDescriptions = {
+            4: [
+                "Hasta gözlerini kendiliğinden açıyor",
+                "Hasta uyanık ve gözleri açık",
+                "Hasta spontan olarak gözlerini açıyor"
+            ],
+            3: [
+                "Hasta sözlü uyarana gözlerini açıyor",
+                "Hasta yüksek sesle konuşulduğunda gözlerini açıyor",
+                "Hasta sesli uyarana gözlerini açıyor"
+            ],
+            2: [
+                "Hasta ağrılı uyarana gözlerini açıyor",
+                "Hasta ağrı verildiğinde gözlerini açıyor",
+                "Hasta ağrılı uyarana yanıt olarak gözlerini açıyor"
+            ],
+            1: [
+                "Hasta hiçbir uyarana gözlerini açmıyor",
+                "Hasta gözlerini açmıyor",
+                "Hasta gözlerini ağrılı uyaranla dahi açmıyor"
+            ]
+        };
+
+        const motorDescriptions = {
+            6: [
+                "Hasta komutlara uyuyor",
+                "Hasta verilen basit komutları yerine getiriyor",
+                "Hasta sözlü komutlara uygun hareket ediyor"
+            ],
+            5: [
+                "Hasta ağrıyı lokalize ediyor",
+                "Hasta ağrılı uyaranı bulup, eliyle uzaklaştırmaya çalışıyor",
+                "Hasta ağrılı bölgeyi bulmaya çalışıyor"
+            ],
+            4: [
+                "Hasta ağrılı uyarandan refleks olarak uzaklaşmaya çalışıyor",
+                "Hasta ağrıdan uzaklaşma yanıtı veriyor",
+                "Hasta ağrılı uyarandan uzaklaşma yanıtı veriyor"
+            ],
+            3: [
+                "Hasta ağrılı uyarana dirseklerde anormal fleksiyon yanıtı veriyor",
+                "Hasta ağrıya dekortike yanıt veriyor",
+                "Hasta ağrılı uyarana uygunsuz fleksiyon yanıtı veriyor"
+            ],
+            2: [
+                "Hasta ağrılı uyarana ekstansiyon yanıt veriyor",
+                "Hasta ağrıya karşı deserebre yanıt veriyor",
+                "Hasta ağrılı uyaranla her iki dirsekte ekstansiyon yanıt veriyor"
+            ],
+            1: [
+                "Hasta hiçbir motor yanıt vermiyor",
+                "Hasta ağrılı uyarana hiçbir yanıt vermiyor",
+                "Hasta motor yanıt vermiyor"
+            ]
+        };
+
+        const verbalDescriptions = {
+            5: [
+                "Hasta oryante ve konuşması anlamlı",
+                "Hasta yer, zaman ve kişiye oryante",
+                "Hasta tam oryante ve konuşması yerinde"
+            ],
+            4: [
+                "Hasta konfüze ama konuşması anlamlı",
+                "Hasta konfüze ama sorulara yanıt veriyor",
+                "Hasta konfüze ama konuşması anlaşılır"
+            ],
+            3: [
+                "Hasta uygunsuz kelimeler kullanıyor",
+                "Hasta anlamsız kelimeler söylüyor",
+                "Hasta uygunsuz ve anlamsız kelimeler kullanıyor"
+            ],
+            2: [
+                "Hasta anlamsız sesler çıkarıyor",
+                "Hasta anlaşılmaz sesler çıkarıyor",
+                "Hasta anlamsız ve anlaşılmaz sesler çıkarıyor"
+            ],
+            1: [
+                "Hasta hiçbir sözel yanıt vermiyor",
+                "Hasta konuşmuyor",
+                "Hasta sözel yanıt vermiyor"
+            ]
+        };
+
+        // Component options
+        const eyeOptions = [
+            { text: "4", value: 4 },
+            { text: "3", value: 3 },
+            { text: "2", value: 2 },
+            { text: "1", value: 1 }
+        ];
+
+        const motorOptions = [
+            { text: "6", value: 6 },
+            { text: "5", value: 5 },
+            { text: "4", value: 4 },
+            { text: "3", value: 3 },
+            { text: "2", value: 2 },
+            { text: "1", value: 1 }
+        ];
+
+        const verbalOptions = [
+            { text: "5", value: 5 },
+            { text: "4", value: 4 },
+            { text: "3", value: 3 },
+            { text: "2", value: 2 },
+            { text: "1", value: 1 }
+        ];
+
+        // Game state
+        let currentCase = null;
+        let selectedEye = null;
+        let selectedMotor = null;
+        let selectedVerbal = null;
+        let totalQuestions = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+
+        // Initialize the game
+        function init() {
+            createButtons('eye-buttons', eyeOptions, 'eye');
+            createButtons('motor-buttons', motorOptions, 'motor');
+            createButtons('verbal-buttons', verbalOptions, 'verbal');
+            loadNextCase();
+        }
+
+        // Create buttons for a component
+        function createButtons(containerId, options, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.setAttribute('data-value', option.value);
+                button.onclick = () => selectOption(type, option.value);
+                container.appendChild(button);
+            });
+        }
+
+        // Select an option
+        function selectOption(type, value) {
+            // Remove selected class from all buttons in the component
+            const buttons = document.querySelectorAll(`#${type}-buttons button`);
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            // Add selected class to clicked button
+            event.target.classList.add('selected');
+            
+            // Update selected value
+            if (type === 'eye') selectedEye = value;
+            else if (type === 'motor') selectedMotor = value;
+            else if (type === 'verbal') selectedVerbal = value;
+            
+            // Enable submit button if all options are selected
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = !(selectedEye && selectedMotor && selectedVerbal);
+        }
+
+        // Generate random case
+        function generateRandomCase() {
+            const eyeScore = Math.floor(Math.random() * 4) + 1;
+            const motorScore = Math.floor(Math.random() * 6) + 1;
+            const verbalScore = Math.floor(Math.random() * 5) + 1;
+
+            const eyeDesc = eyeDescriptions[eyeScore][Math.floor(Math.random() * 3)];
+            const motorDesc = motorDescriptions[motorScore][Math.floor(Math.random() * 3)];
+            const verbalDesc = verbalDescriptions[verbalScore][Math.floor(Math.random() * 3)];
+
+            return {
+                description: `${eyeDesc}. ${motorDesc}. ${verbalDesc}.`,
+                eye: eyeScore,
+                motor: motorScore,
+                verbal: verbalScore
+            };
+        }
+
+        // Load next case
+        function loadNextCase() {
+            // Reset selections
+            selectedEye = null;
+            selectedMotor = null;
+            selectedVerbal = null;
+            
+            // Remove selected class from all buttons
+            document.querySelectorAll('.buttons button').forEach(btn => {
+                btn.classList.remove('selected', 'correct', 'wrong');
+            });
+            
+            // Disable submit button
+            document.getElementById('submit-btn').disabled = true;
+            
+            // Generate random case
+            currentCase = generateRandomCase();
+            document.getElementById('case-description').textContent = currentCase.description;
+        }
+
+        // Check answer
+        function checkAnswer() {
+            if (!currentCase || !selectedEye || !selectedMotor || !selectedVerbal) return;
+            
+            totalQuestions++;
+            const isEyeCorrect = selectedEye === currentCase.eye;
+            const isMotorCorrect = selectedMotor === currentCase.motor;
+            const isVerbalCorrect = selectedVerbal === currentCase.verbal;
+            
+            if (isEyeCorrect && isMotorCorrect && isVerbalCorrect) {
+                correctAnswers++;
+            } else {
+                wrongAnswers++;
+            }
+            
+            updateStats();
+            showAnswerFeedback();
+            setTimeout(loadNextCase, 2000);
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('total').textContent = totalQuestions;
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('wrong').textContent = wrongAnswers;
+        }
+
+        // Show answer feedback
+        function showAnswerFeedback() {
+            // Eye feedback
+            const eyeButtons = document.querySelectorAll('#eye-buttons button');
+            eyeButtons.forEach(btn => {
+                const value = parseInt(btn.getAttribute('data-value'));
+                if (value === currentCase.eye) {
+                    btn.classList.add('correct');
+                } else if (value === selectedEye) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            // Motor feedback
+            const motorButtons = document.querySelectorAll('#motor-buttons button');
+            motorButtons.forEach(btn => {
+                const value = parseInt(btn.getAttribute('data-value'));
+                if (value === currentCase.motor) {
+                    btn.classList.add('correct');
+                } else if (value === selectedMotor) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            // Verbal feedback
+            const verbalButtons = document.querySelectorAll('#verbal-buttons button');
+            verbalButtons.forEach(btn => {
+                const value = parseInt(btn.getAttribute('data-value'));
+                if (value === currentCase.verbal) {
+                    btn.classList.add('correct');
+                } else if (value === selectedVerbal) {
+                    btn.classList.add('wrong');
+                }
+            });
+        }
+
+        // Reset statistics
+        function resetStats() {
+            totalQuestions = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            updateStats();
+        }
+
+        // Initialize the game when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html> 
