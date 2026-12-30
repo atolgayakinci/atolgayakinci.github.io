@@ -41,5 +41,6 @@ body.s .s-model h2{margin:0 0 16px;text-align:center;font-size:21px}
 .s-model label{display:block;font-weight:700;margin:12px 0 4px}
 .s-model input,.s-model select{width:100%;min-height:42px;box-sizing:border-box;font:16px Arial,sans-serif;padding:6px 8px;border:1px solid #8a8a8a;border-radius:4px;background:#fff;color:#000}
 .s-model output{display:block;margin-top:18px;padding:14px;background:#fff;border-radius:4px;text-align:center;font-weight:700;font-size:19px}
+@media(min-width:701px) and (max-width:1100px){.s-ust ul{column-gap:16px}.s-ara,.s-ara input{width:120px}}
 @media(max-width:700px){.s-ic{padding-inline:16px}.s-ust ul{gap:0 18px}.s-ara,.s-ara input{width:100%}#s-sonuc{left:0;right:0;width:auto}.s-alt .s-ic{grid-template-columns:1fr}
 body.s main{padding:24px 16px;font-size:18px}body.s main h1{font-size:28px}.s-bag{justify-content:flex-start}}
